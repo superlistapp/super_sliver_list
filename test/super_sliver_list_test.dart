@@ -711,7 +711,7 @@ void main() async {
             child: SizedBox(
               height: 500,
               child: CustomScrollView(
-                cacheExtent: 200,
+                scrollCacheExtent: const ScrollCacheExtent.pixels(200),
                 physics: const ClampingScrollPhysics(),
                 controller: controller,
                 slivers: [
@@ -793,7 +793,7 @@ void main() async {
             child: SizedBox(
               height: 500,
               child: CustomScrollView(
-                cacheExtent: 200,
+                scrollCacheExtent: const ScrollCacheExtent.pixels(200),
                 physics: const ClampingScrollPhysics(),
                 controller: controller,
                 slivers: [
