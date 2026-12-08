@@ -77,14 +77,33 @@ class SuperSliverMultiBoxAdaptorElement extends SliverMultiBoxAdaptorElement
 
   @override
   double measureExtentForItem(int index, SliverConstraints constraints) {
+    final liveChild = _liveChildAt(index);
+    if (liveChild != null) {
+      return _layoutAndMeasure(liveChild, constraints);
+    }
     _createTemporaryChild(index);
-    final renderObject = _tempRenderObject! as RenderBox;
-    renderObject.layout(constraints.asBoxConstraints(), parentUsesSize: true);
-    final extent = constraints.axis == Axis.vertical
-        ? renderObject.size.height
-        : renderObject.size.width;
+    final extent =
+        _layoutAndMeasure(_tempRenderObject! as RenderBox, constraints);
     removeTempElement();
     return extent;
+  }
+
+  double _layoutAndMeasure(RenderBox child, SliverConstraints constraints) {
+    child.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+    return constraints.axis == Axis.vertical
+        ? child.size.height
+        : child.size.width;
+  }
+
+  /// Measuring a second copy of a live child would take its [GlobalKey]s.
+  RenderBox? _liveChildAt(int index) {
+    RenderBox? result;
+    renderObject.visitChildren((child) {
+      if (result == null && renderObject.indexOf(child as RenderBox) == index) {
+        result = child;
+      }
+    });
+    return result;
   }
 
   late final ExtentManager _extentManager;

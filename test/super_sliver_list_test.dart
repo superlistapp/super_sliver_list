@@ -700,6 +700,53 @@ void main() async {
       }
     });
 
+    testWidgets("precalculating extents reuses kept alive children",
+        (tester) async {
+      final itemKey = GlobalKey();
+      final controller = ScrollController();
+      Widget build(double width) {
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              height: 500,
+              width: width,
+              child: CustomScrollView(
+                physics: const ClampingScrollPhysics(),
+                controller: controller,
+                slivers: [
+                  SuperSliverList(
+                    layoutKeptAliveChildren: true,
+                    extentPrecalculationPolicy:
+                        _SimpleExtentPrecalculatePolicy(precalculate: true),
+                    delegate: SliverChildListDelegate([
+                      _KeepAliveWidget(
+                        wantKeepAlive: true,
+                        child: SizedBox(key: itemKey, height: 100),
+                      ),
+                      for (int i = 0; i < 100; ++i) const SizedBox(height: 100)
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(build(500));
+      controller.jumpTo(360);
+      await tester.pumpAndSettle();
+      final element = itemKey.currentContext;
+
+      await tester.pumpWidget(build(600));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(itemKey.currentContext, same(element));
+    });
+
     testWidgets("delay populating cache area enabled", (tester) async {
       final keys0 = List.generate(50, (index) => GlobalKey());
       final keys1 = List.generate(1, (index) => GlobalKey());
