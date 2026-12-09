@@ -1,8 +1,8 @@
 import "dart:math" as math;
 
 import "package:flutter/foundation.dart";
-import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:logging/logging.dart";
 import "package:sliver_tools/sliver_tools.dart";
@@ -1331,28 +1331,21 @@ void main() async {
 
 Widget _buildSliverListRenderWidgetChild(
     List<String> items, ScrollController controller) {
-  return MaterialApp(
-    home: Directionality(
-      textDirection: TextDirection.ltr,
-      child: Material(
-        child: SizedBox(
-          height: 500,
-          child: CustomScrollView(
-            controller: controller,
-            slivers: <Widget>[
-              SuperSliverList(
-                delegate: SliverChildListDelegate(
-                  items.map<Widget>((String item) {
-                    return Chip(
-                      key: Key(item),
-                      label: Text("Tile $item"),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
+  return Directionality(
+    textDirection: TextDirection.ltr,
+    child: SizedBox(
+      height: 500,
+      child: CustomScrollView(
+        controller: controller,
+        slivers: <Widget>[
+          SuperSliverList(
+            delegate: SliverChildListDelegate(
+              items.map<Widget>((String item) {
+                return Text(key: Key(item), "Tile $item");
+              }).toList(),
+            ),
           ),
-        ),
+        ],
       ),
     ),
   );
@@ -1371,7 +1364,7 @@ Widget _buildSliverList(
     textDirection: TextDirection.ltr,
     child: Center(
       child: Container(
-        color: Colors.blue,
+        color: const Color(0xFF2196F3), // blue
         height: configuration.viewportHeight,
         child: CustomScrollView(
           shrinkWrap: shrinkWrap,
@@ -1387,7 +1380,7 @@ Widget _buildSliverList(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.red,
+                          color: const Color(0xFFF44336), // red
                           width: 1,
                         ),
                       ),
@@ -1411,10 +1404,10 @@ Widget _buildSliverList(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: [
-                              Colors.green,
-                              Colors.yellow,
-                              Colors.white
+                            color: const [
+                              Color(0xFF4CAF50), // green
+                              Color(0xFFFFEB3B), // yellow
+                              Color(0xFFFFFFFF), // white
                             ][sliverIndex % 3],
                             width: 2,
                           ),
